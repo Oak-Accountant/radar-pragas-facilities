@@ -215,9 +215,9 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
 <body>
 <div class="casca">
   <header>
-    <div class="marca"><div class="selo" aria-hidden="true">DC</div><div>Preparado por <b>Duarte Carvalho Consultoria</b> para o <b>Radar Cruzense</b> · São Paulo e região · <span id="coleta">PNCP</span></div></div>
-    <h1>Radar Cruzense: licitações de <em>controle de pragas e vetores, caixa d'água, facilities e áreas verdes</em> em São Paulo e região</h1>
-    <p class="sub">Licitações com proposta aberta até 150 km da capital paulista, separadas entre Grande São Paulo e interior/litoral. Cada ficha traz prazo, valor, itens com preço máximo e a distância da capital.</p>
+    <div class="marca"><div class="selo" aria-hidden="true">DC</div><div>Preparado por <b>Duarte Carvalho Consultoria</b> para o <b>Radar Cruzense</b> · estado de São Paulo · <span id="coleta">PNCP</span></div></div>
+    <h1>Radar Cruzense: licitações de <em>controle de pragas e vetores, caixa d'água, facilities e áreas verdes</em> no estado de São Paulo</h1>
+    <p class="sub">Licitações com proposta aberta em todo o estado de São Paulo, separadas entre Grande São Paulo e interior/litoral. Cada ficha traz prazo, valor, itens com preço máximo e a distância da capital.</p>
     <div class="placar" id="placar"></div>
   </header>
 
@@ -239,8 +239,8 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
         </div>
         <div class="campo">
           <label for="f-km">Distância da capital (ponto de saída)</label>
-          <input type="range" id="f-km" min="10" max="150" step="10" value="150">
-          <span class="valor-range" id="f-km-v">até 150 km</span>
+          <input type="range" id="f-km" min="25" max="700" step="25" value="700">
+          <span class="valor-range" id="f-km-v">até 700 km</span>
         </div>
         <div class="campo">
           <span class="rot">Tipo</span>
@@ -288,9 +288,9 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
       <div class="lista" id="lista"><div class="vazio">Carregando as licitações…</div></div>
       <div class="mapa" id="mapa" hidden>
         <div class="quadro" id="quadro">
-          <svg id="svg" role="img" aria-label="Mapa de São Paulo e região com as licitações por município"></svg>
+          <svg id="svg" role="img" aria-label="Mapa do estado de São Paulo com as licitações por município"></svg>
           <div class="zoom">
-            <button type="button" data-z="tudo">Região toda</button>
+            <button type="button" data-z="tudo">Estado todo</button>
             <button type="button" data-z="itapeva">Capital</button>
             <button type="button" data-z="+" aria-label="Aproximar">+</button>
             <button type="button" data-z="-" aria-label="Afastar">−</button>
@@ -303,7 +303,7 @@ details.mais summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; co
           <div class="cartao"><h4>Mais perto da capital</h4><ol class="ranking" id="ranking"></ol></div>
         </div>
       </div>
-      <p class="nota" id="nota-fonte">Fonte: Portal Nacional de Contratações Públicas (PNCP), busca de licitações com proposta aberta em SP (concorrência eletrônica, pregão eletrônico e presencial, e dispensa; data e hora no topo da página). Itens, preços máximos e documentos (edital, termo de referência e anexos) vêm da API do PNCP; os documentos abrem direto no PNCP. Distâncias em linha reta a partir da capital, aproximadas; a estrada é maior. Ficaram de fora compra de produtos (material de limpeza, inseticida, larvicida e equipamentos como mercadoria), vacinação, obras e vigilância armada. Antes de decidir, leia o edital: atestados exigidos (por serviço e por quantidade de postos), registro no conselho e licença sanitária/ambiental, visita técnica e forma de pagamento estão lá.</p>
+      <p class="nota" id="nota-fonte">Fonte: Portal Nacional de Contratações Públicas (PNCP), busca de licitações com proposta aberta em todo o estado de SP (concorrência eletrônica, pregão eletrônico e presencial, e dispensa; data e hora no topo da página). Itens, preços máximos e documentos (edital, termo de referência e anexos) vêm da API do PNCP; os documentos abrem direto no PNCP. Distâncias em linha reta a partir da capital, aproximadas; a estrada é maior. Ficaram de fora compra de produtos (material de limpeza, inseticida, larvicida e equipamentos como mercadoria), vacinação, obras e vigilância armada. Antes de decidir, leia o edital: atestados exigidos (por serviço e por quantidade de postos), registro no conselho e licença sanitária/ambiental, visita técnica e forma de pagamento estão lá.</p>
     </main>
   </div>
 </div>
@@ -317,7 +317,7 @@ const brl = (c) => c == null ? "sigiloso" : "R$ " + (c / 100).toLocaleString("pt
 const brlCurto = (c) => c >= 100000000 ? "R$ " + (c / 100000000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi" : "R$ " + Math.round(c / 100000).toLocaleString("pt-BR") + " mil";
 const num = (s) => { const n = Number(s); return Number.isFinite(n) ? n : null; };
 const agora = new Date();
-const REGIOES = [["itapeva", "Grande São Paulo (até 60 km)"], ["outras", "Interior e litoral (60 a 150 km)"]];
+const REGIOES = [["itapeva", "Grande São Paulo (até 60 km)"], ["outras", "Interior e litoral (mais de 60 km)"]];
 const UFS = [["SP", "São Paulo"]];
 const TIPOS = ["Vetores e arboviroses", "Controle de pragas urbanas", "Limpeza de caixa d'água", "Facilities e mão de obra", "Áreas verdes, roçada e poda"];
 const DRONE = TIPOS[0];
@@ -343,10 +343,10 @@ const fmtQuando = (o) => {
 
 async function carregar() {
   try {
-    const [r1, r2] = await Promise.all([fetch("licitacoes.json", { cache: "no-cache" }), fetch("mapa_sp_regiao.json")]);
+    const [r1, r2] = await Promise.all([fetch("licitacoes.json", { cache: "no-cache" }), fetch("mapa_sp.json")]);
     const d = await r1.json(); MAPA = await r2.json();
     // a capital é o único ponto de saída: Grande SP = até 60 km (a variável ITAPEVA guarda o índice da capital no mapa)
-    L = [].concat(d.licitacoes || []).filter((o) => o.km != null && o.km <= 150); ITAPEVA = d.itapeva;
+    L = [].concat(d.licitacoes || []).filter((o) => o.km != null); ITAPEVA = d.itapeva;
     L.forEach((o) => { o.regiao = o.km <= 60 ? "itapeva" : "outras"; });
     // o arquivo diário às vezes traz um documento ou item só como objeto, não como lista
     L.forEach((o) => { o.docs = [].concat(o.docs || []); o.itens = [].concat(o.itens || []); });
@@ -382,7 +382,7 @@ function filtros() {
     if (ehHist(o) && !hist) return false;
     if (q && !semAcento(o.mun + " " + o.orgao + " " + o.objeto).includes(q)) return false;
     if (!ufs.includes(o.uf) || !regs.includes(o.regiao)) return false;
-    if (km < 150 && o.km > km) return false;
+    if (km < 700 && o.km > km) return false;
     if (!tipos.includes(o.tipo) || !plats.includes(o.plataforma)) return false;
     if ($("f-vmin").value && (o.valor == null || o.valor < vmin * 100)) return false;
     if ($("f-vmax").value && (o.valor == null || o.valor > vmax * 100)) return false;
@@ -574,7 +574,7 @@ $("v-lista").addEventListener("click", () => trocarVista("lista"));
 $("v-mapa").addEventListener("click", () => trocarVista("mapa"));
 $("cidade-x").addEventListener("click", () => { cidadeSel = null; aplicar(); });
 $("limpar").addEventListener("click", () => {
-  $("f-busca").value = ""; $("f-km").value = 150; $("f-vmin").value = ""; $("f-vmax").value = ""; $("f-abertas").checked = true; $("f-hist").checked = false;
+  $("f-busca").value = ""; $("f-km").value = 700; $("f-vmin").value = ""; $("f-vmax").value = ""; $("f-abertas").checked = true; $("f-hist").checked = false;
   document.querySelectorAll(".chips input").forEach((i) => { i.checked = true; }); cidadeSel = null; aplicar();
 });
 if (matchMedia("(max-width: 860px)").matches) $("painel").open = false;
