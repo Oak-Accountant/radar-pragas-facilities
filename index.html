@@ -562,8 +562,8 @@ function trocarVista(v) {
 
 /* memória do filtro só neste navegador */
 const IDS = ["f-busca", "f-km", "f-vmin", "f-vmax", "f-abertas", "f-hist", "f-ordem"];
-function salvar() { try { localStorage.setItem("pragas-filtros", JSON.stringify(Object.fromEntries(IDS.map((id) => [id, $(id).type === "checkbox" ? $(id).checked : $(id).value])))); } catch (e) {} }
-function restaurar() { try { const s = JSON.parse(localStorage.getItem("pragas-filtros") || "{}"); IDS.forEach((id) => { if (id in s) { if ($(id).type === "checkbox") $(id).checked = s[id]; else $(id).value = s[id]; } }); } catch (e) {} }
+function salvar() { try { localStorage.setItem("cruzense-filtros-v2", JSON.stringify(Object.fromEntries(IDS.map((id) => [id, $(id).type === "checkbox" ? $(id).checked : $(id).value])))); } catch (e) {} }
+function restaurar() { try { const s = JSON.parse(localStorage.getItem("cruzense-filtros-v2") || "{}"); IDS.forEach((id) => { if (id in s) { if ($(id).type === "checkbox") $(id).checked = s[id]; else $(id).value = s[id]; } }); } catch (e) {} }
 
 document.addEventListener("input", (ev) => { if (ev.target.closest(".filtros") || ev.target.id === "f-ordem") aplicar(); });
 document.addEventListener("click", (ev) => {
